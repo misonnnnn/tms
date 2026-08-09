@@ -19,7 +19,7 @@ class ProjectController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Project::query()->latest();
+        $query = Project::query();
 
         $search = $request->string('search')->trim()->toString();
 
@@ -31,6 +31,38 @@ class ProjectController extends Controller
                     ->orWhere('description', 'like', "%{$search}%");
             });
         }
+
+        $status = $request->string('status')->trim()->toString();
+        $allowedStatuses = ['planning', 'in_progress', 'on_hold', 'completed'];
+
+        if (in_array($status, $allowedStatuses, true)) {
+            $query->where('status', $status);
+        }
+
+        $priority = $request->string('priority')->trim()->toString();
+        $allowedPriorities = ['low', 'medium', 'high'];
+
+        if (in_array($priority, $allowedPriorities, true)) {
+            $query->where('priority', $priority);
+        }
+
+        $allowedSorts = [
+            'project_name',
+            'client_name',
+            'status',
+            'priority',
+            'start_date',
+            'due_date',
+            'created_at',
+        ];
+
+        $sortBy = $request->string('sort_by')->trim()->toString();
+        $sortBy = in_array($sortBy, $allowedSorts, true) ? $sortBy : 'created_at';
+
+        $sortDir = strtolower($request->string('sort_dir')->trim()->toString());
+        $sortDir = in_array($sortDir, ['asc', 'desc'], true) ? $sortDir : 'desc';
+
+        $query->orderBy($sortBy, $sortDir);
 
         return ProjectResource::collection($query->get());
     }

@@ -3,19 +3,36 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { deleteProject, getProjects } from "@/lib/api";
-import type { Project } from "@/lib/types";
+import type { Project, ProjectListParams, ProjectPriority, ProjectStatus } from "@/lib/types";
 
-const statusLabels: Record<Project["status"], string> = {
+const statusLabels: Record<ProjectStatus, string> = {
   planning: "Planning",
   in_progress: "In Progress",
   on_hold: "On Hold",
   completed: "Completed",
 };
 
-const priorityLabels: Record<Project["priority"], string> = {
+const priorityLabels: Record<ProjectPriority, string> = {
   low: "Low",
   medium: "Medium",
   high: "High",
+};
+
+const sortOptions = [
+  { value: "created_at", label: "Newest" },
+  { value: "due_date", label: "Due Date" },
+  { value: "project_name", label: "Project Name" },
+  { value: "client_name", label: "Client Name" },
+  { value: "status", label: "Status" },
+  { value: "priority", label: "Priority" },
+];
+
+const defaultFilters: ProjectListParams = {
+  search: "",
+  status: "",
+  priority: "",
+  sort_by: "created_at",
+  sort_dir: "desc",
 };
 
 export default function HomePage() {
@@ -23,14 +40,15 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
-  const [searchInput, setSearchInput] = useState("");
-  const [activeSearch, setActiveSearch] = useState("");
 
-  async function loadProjects(search = "") {
+  const [filters, setFilters] = useState<ProjectListParams>(defaultFilters);
+  const [activeFilters, setActiveFilters] = useState<ProjectListParams>(defaultFilters);
+
+  async function loadProjects(params: ProjectListParams = defaultFilters) {
     setLoading(true);
     setError("");
 
-    const result = await getProjects(search);
+    const result = await getProjects(params);
 
     if (!result.ok) {
       setError(result.message);
@@ -46,18 +64,29 @@ export default function HomePage() {
     loadProjects();
   }, []);
 
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
+  function handleApplyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextSearch = searchInput.trim();
-    setActiveSearch(nextSearch);
-    loadProjects(nextSearch);
+    const nextFilters = {
+      ...filters,
+      search: filters.search?.trim() ?? "",
+    };
+    setActiveFilters(nextFilters);
+    loadProjects(nextFilters);
   }
 
-  function handleClearSearch() {
-    setSearchInput("");
-    setActiveSearch("");
-    loadProjects("");
+  function handleClearFilters() {
+    setFilters(defaultFilters);
+    setActiveFilters(defaultFilters);
+    loadProjects(defaultFilters);
   }
+
+  const hasActiveFilters = Boolean(
+    activeFilters.search ||
+      activeFilters.status ||
+      activeFilters.priority ||
+      activeFilters.sort_by !== "created_at" ||
+      activeFilters.sort_dir !== "desc",
+  );
 
   async function handleDelete(project: Project) {
     const confirmed = window.confirm(
@@ -98,25 +127,94 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <form onSubmit={handleSearch} className="mb-6 flex flex-col gap-3 sm:flex-row">
+      <form onSubmit={handleApplyFilters} className="mb-6 space-y-3">
         <input
           type="search"
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
+          value={filters.search ?? ""}
+          onChange={(event) =>
+            setFilters((current) => ({ ...current, search: event.target.value }))
+          }
           placeholder="Search by client, project name, or description..."
           className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
         />
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <select
+            value={filters.status ?? ""}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                status: event.target.value as ProjectStatus | "",
+              }))
+            }
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
+          >
+            <option value="">All Statuses</option>
+            {(Object.keys(statusLabels) as ProjectStatus[]).map((status) => (
+              <option key={status} value={status}>
+                {statusLabels[status]}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filters.priority ?? ""}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                priority: event.target.value as ProjectPriority | "",
+              }))
+            }
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
+          >
+            <option value="">All Priorities</option>
+            {(Object.keys(priorityLabels) as ProjectPriority[]).map((priority) => (
+              <option key={priority} value={priority}>
+                {priorityLabels[priority]}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filters.sort_by ?? "created_at"}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, sort_by: event.target.value }))
+            }
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
+          >
+            {sortOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                Sort by: {option.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filters.sort_dir ?? "desc"}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                sort_dir: event.target.value as "asc" | "desc",
+              }))
+            }
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
+          >
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
+
         <div className="flex gap-2">
           <button
             type="submit"
             className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
           >
-            Search
+            Apply
           </button>
-          {activeSearch ? (
+          {hasActiveFilters ? (
             <button
               type="button"
-              onClick={handleClearSearch}
+              onClick={handleClearFilters}
               className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
             >
               Clear
@@ -135,9 +233,9 @@ export default function HomePage() {
         <p className="text-sm text-zinc-600">Loading projects...</p>
       ) : projects.length === 0 ? (
         <div className="rounded-md border border-dashed border-zinc-300 px-4 py-10 text-center">
-          {activeSearch ? (
+          {hasActiveFilters ? (
             <p className="text-sm text-zinc-600">
-              No projects found for &quot;{activeSearch}&quot;.
+              No projects match your current filters.
             </p>
           ) : (
             <>

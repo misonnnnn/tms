@@ -1,4 +1,9 @@
-import type { Project, ProjectFormData, ValidationErrors } from "./types";
+import type {
+  Project,
+  ProjectFormData,
+  ProjectListParams,
+  ValidationErrors,
+} from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api";
 
@@ -55,12 +60,32 @@ async function request<T>(
   }
 }
 
-export function getProjects(search = "") {
-  const query = search.trim()
-    ? `?search=${encodeURIComponent(search.trim())}`
-    : "";
+export function getProjects(params: ProjectListParams = {}) {
+  const query = new URLSearchParams();
 
-  return request<Project[]>(`/projects${query}`);
+  if (params.search?.trim()) {
+    query.set("search", params.search.trim());
+  }
+
+  if (params.status) {
+    query.set("status", params.status);
+  }
+
+  if (params.priority) {
+    query.set("priority", params.priority);
+  }
+
+  if (params.sort_by) {
+    query.set("sort_by", params.sort_by);
+  }
+
+  if (params.sort_dir) {
+    query.set("sort_dir", params.sort_dir);
+  }
+
+  const queryString = query.toString();
+
+  return request<Project[]>(`/projects${queryString ? `?${queryString}` : ""}`);
 }
 
 export function getProject(id: number | string) {

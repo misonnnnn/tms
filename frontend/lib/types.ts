@@ -24,4 +24,12 @@ export type ProjectFormData = {
   due_date: string;
 };
 
+export type ProjectListParams = {
+  search?: string;
+  status?: ProjectStatus | "";
+  priority?: ProjectPriority | "";
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
+};
+
 export type ValidationErrors = Record<string, string[]>;
