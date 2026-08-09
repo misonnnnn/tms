@@ -1,69 +1,157 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { deleteProject, getProjects } from "@/lib/api";
+import type { Project } from "@/lib/types";
+
+const statusLabels: Record<Project["status"], string> = {
+  planning: "Planning",
+  in_progress: "In Progress",
+  on_hold: "On Hold",
+  completed: "Completed",
+};
+
+const priorityLabels: Record<Project["priority"], string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+};
+
+export default function HomePage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  async function loadProjects() {
+    setLoading(true);
+    setError("");
+
+    const result = await getProjects();
+
+    if (!result.ok) {
+      setError(result.message);
+      setProjects([]);
+    } else {
+      setProjects(result.data);
+    }
+
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadProjects();
+  }, []);
+
+  async function handleDelete(project: Project) {
+    const confirmed = window.confirm(
+      `Delete "${project.project_name}"? This cannot be undone.`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setDeletingId(project.id);
+    const result = await deleteProject(project.id);
+    setDeletingId(null);
+
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+
+    setProjects((current) => current.filter((item) => item.id !== project.id));
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="mx-auto w-full max-w-5xl px-4 py-10">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-zinc-900">Projects</h1>
+          <p className="mt-1 text-sm text-zinc-600">
+            Track client projects, status, and priorities.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <Link
+          href="/projects/new"
+          className="inline-flex items-center justify-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+        >
+          Create Project
+        </Link>
+      </div>
+
+      {error ? (
+        <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      ) : null}
+
+      {loading ? (
+        <p className="text-sm text-zinc-600">Loading projects...</p>
+      ) : projects.length === 0 ? (
+        <div className="rounded-md border border-dashed border-zinc-300 px-4 py-10 text-center">
+          <p className="text-sm text-zinc-600">No projects yet.</p>
+          <Link
+            href="/projects/new"
+            className="mt-3 inline-block text-sm font-medium text-zinc-900 underline"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Create your first project
+          </Link>
         </div>
-      </main>
-    </div>
+      ) : (
+        <div className="overflow-x-auto rounded-md border border-zinc-200">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-zinc-50 text-zinc-600">
+              <tr>
+                <th className="px-4 py-3 font-medium">Project</th>
+                <th className="px-4 py-3 font-medium">Client</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Priority</th>
+                <th className="px-4 py-3 font-medium">Due Date</th>
+                <th className="px-4 py-3 font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {projects.map((project) => (
+                <tr key={project.id} className="border-t border-zinc-200">
+                  <td className="px-4 py-3 font-medium text-zinc-900">
+                    {project.project_name}
+                  </td>
+                  <td className="px-4 py-3 text-zinc-700">{project.client_name}</td>
+                  <td className="px-4 py-3 text-zinc-700">
+                    {statusLabels[project.status]}
+                  </td>
+                  <td className="px-4 py-3 text-zinc-700">
+                    {priorityLabels[project.priority]}
+                  </td>
+                  <td className="px-4 py-3 text-zinc-700">{project.due_date}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <Link
+                        href={`/projects/${project.id}/edit`}
+                        className="text-zinc-900 underline"
+                      >
+                        Edit
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(project)}
+                        disabled={deletingId === project.id}
+                        className="text-red-600 underline disabled:opacity-60"
+                      >
+                        {deletingId === project.id ? "Deleting..." : "Delete"}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </main>
   );
 }
