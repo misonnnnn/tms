@@ -55,8 +55,12 @@ async function request<T>(
   }
 }
 
-export function getProjects() {
-  return request<Project[]>("/projects");
+export function getProjects(search = "") {
+  const query = search.trim()
+    ? `?search=${encodeURIComponent(search.trim())}`
+    : "";
+
+  return request<Project[]>(`/projects${query}`);
 }
 
 export function getProject(id: number | string) {

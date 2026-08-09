@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { deleteProject, getProjects } from "@/lib/api";
 import type { Project } from "@/lib/types";
 
@@ -23,12 +23,14 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [searchInput, setSearchInput] = useState("");
+  const [activeSearch, setActiveSearch] = useState("");
 
-  async function loadProjects() {
+  async function loadProjects(search = "") {
     setLoading(true);
     setError("");
 
-    const result = await getProjects();
+    const result = await getProjects(search);
 
     if (!result.ok) {
       setError(result.message);
@@ -43,6 +45,19 @@ export default function HomePage() {
   useEffect(() => {
     loadProjects();
   }, []);
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nextSearch = searchInput.trim();
+    setActiveSearch(nextSearch);
+    loadProjects(nextSearch);
+  }
+
+  function handleClearSearch() {
+    setSearchInput("");
+    setActiveSearch("");
+    loadProjects("");
+  }
 
   async function handleDelete(project: Project) {
     const confirmed = window.confirm(
@@ -83,6 +98,33 @@ export default function HomePage() {
         </Link>
       </div>
 
+      <form onSubmit={handleSearch} className="mb-6 flex flex-col gap-3 sm:flex-row">
+        <input
+          type="search"
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          placeholder="Search by client, project name, or description..."
+          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
+        />
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+          >
+            Search
+          </button>
+          {activeSearch ? (
+            <button
+              type="button"
+              onClick={handleClearSearch}
+              className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
+      </form>
+
       {error ? (
         <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
@@ -93,13 +135,21 @@ export default function HomePage() {
         <p className="text-sm text-zinc-600">Loading projects...</p>
       ) : projects.length === 0 ? (
         <div className="rounded-md border border-dashed border-zinc-300 px-4 py-10 text-center">
-          <p className="text-sm text-zinc-600">No projects yet.</p>
-          <Link
-            href="/projects/new"
-            className="mt-3 inline-block text-sm font-medium text-zinc-900 underline"
-          >
-            Create your first project
-          </Link>
+          {activeSearch ? (
+            <p className="text-sm text-zinc-600">
+              No projects found for &quot;{activeSearch}&quot;.
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-zinc-600">No projects yet.</p>
+              <Link
+                href="/projects/new"
+                className="mt-3 inline-block text-sm font-medium text-zinc-900 underline"
+              >
+                Create your first project
+              </Link>
+            </>
+          )}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-md border border-zinc-200">
