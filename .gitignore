@@ -1,0 +1,19 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Env
+.env
+.env.local
+**/.env
+**/.env.local
+
+# Dependencies / build
+**/vendor/
+**/node_modules/
+**/.next/
+
+# Docker
+docker-data/
