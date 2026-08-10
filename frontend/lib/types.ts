@@ -32,4 +32,25 @@ export type ProjectListParams = {
   sort_dir?: "asc" | "desc";
 };
 
+export type UserRole = "admin" | "pm";
+
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type LoginPayload = {
+  email: string;
+  password: string;
+};
+
+export type LoginResponse = {
+  token: string;
+  user: User;
+};
+
 export type ValidationErrors = Record<string, string[]>;

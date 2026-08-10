@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import AppHeader from "@/components/AppHeader";
 import ProjectForm from "@/components/ProjectForm";
+import RequireAuth from "@/components/RequireAuth";
 import { getProject, updateProject } from "@/lib/api";
 import type { ProjectFormData, ValidationErrors } from "@/lib/types";
 
@@ -61,33 +63,36 @@ export default function EditProjectPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-10">
-      <Link href="/" className="text-sm text-zinc-600 underline">
-        Back to projects
-      </Link>
+    <RequireAuth>
+      <AppHeader />
+      <main className="mx-auto w-full max-w-2xl px-4 py-10">
+        <Link href="/" className="text-sm text-zinc-600 underline">
+          Back to projects
+        </Link>
 
-      <h1 className="mt-4 text-2xl font-semibold text-zinc-900">Edit Project</h1>
-      <p className="mt-1 mb-6 text-sm text-zinc-600">
-        Update the project details and save your changes.
-      </p>
-
-      {formError ? (
-        <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {formError}
+        <h1 className="mt-4 text-2xl font-semibold text-zinc-900">Edit Project</h1>
+        <p className="mt-1 mb-6 text-sm text-zinc-600">
+          Update the project details and save your changes.
         </p>
-      ) : null}
 
-      {loading ? (
-        <p className="text-sm text-zinc-600">Loading project...</p>
-      ) : initialData ? (
-        <ProjectForm
-          initialData={initialData}
-          submitLabel="Save Changes"
-          onSubmit={handleSubmit}
-          errors={errors}
-          isSubmitting={isSubmitting}
-        />
-      ) : null}
-    </main>
+        {formError ? (
+          <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {formError}
+          </p>
+        ) : null}
+
+        {loading ? (
+          <p className="text-sm text-zinc-600">Loading project...</p>
+        ) : initialData ? (
+          <ProjectForm
+            initialData={initialData}
+            submitLabel="Save Changes"
+            onSubmit={handleSubmit}
+            errors={errors}
+            isSubmitting={isSubmitting}
+          />
+        ) : null}
+      </main>
+    </RequireAuth>
   );
 }

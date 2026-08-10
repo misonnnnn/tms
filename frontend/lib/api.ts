@@ -1,7 +1,11 @@
+import { clearAuth, getToken } from "./auth";
 import type {
+  LoginPayload,
+  LoginResponse,
   Project,
   ProjectFormData,
   ProjectListParams,
+  User,
   ValidationErrors,
 } from "./types";
 
@@ -24,16 +28,41 @@ export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
 async function request<T>(
   path: string,
   options: RequestInit = {},
+  auth = true,
 ): Promise<ApiResult<T>> {
   try {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...(options.headers as Record<string, string> | undefined),
+    };
+
+    if (auth) {
+      const token = getToken();
+
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+    }
+
     const response = await fetch(`${API_URL}${path}`, {
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        ...(options.headers ?? {}),
-      },
       ...options,
+      headers,
     });
+
+    if (response.status === 401 && auth) {
+      clearAuth();
+
+      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        window.location.href = "/login";
+      }
+
+      return {
+        ok: false,
+        status: 401,
+        message: "Please log in to continue.",
+      };
+    }
 
     if (response.status === 204) {
       return { ok: true, data: undefined as T };
@@ -58,6 +87,27 @@ async function request<T>(
       message: "Could not connect to the API. Is the backend running?",
     };
   }
+}
+
+export function login(payload: LoginPayload) {
+  return request<LoginResponse>(
+    "/login",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    false,
+  );
+}
+
+export function getCurrentUser() {
+  return request<User>("/user");
+}
+
+export function logout() {
+  return request<{ message: string }>("/logout", {
+    method: "POST",
+  });
 }
 
 export function getProjects(params: ProjectListParams = {}) {

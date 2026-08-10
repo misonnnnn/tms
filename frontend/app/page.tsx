@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import AppHeader from "@/components/AppHeader";
+import RequireAuth from "@/components/RequireAuth";
 import { deleteProject, getProjects } from "@/lib/api";
 import type { Project, ProjectListParams, ProjectPriority, ProjectStatus } from "@/lib/types";
 
@@ -110,7 +112,9 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-10">
+    <RequireAuth>
+      <AppHeader />
+      <main className="mx-auto w-full max-w-5xl px-4 py-10">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-zinc-900">Projects</h1>
@@ -301,5 +305,6 @@ export default function HomePage() {
         </div>
       )}
     </main>
+    </RequireAuth>
   );
 }
