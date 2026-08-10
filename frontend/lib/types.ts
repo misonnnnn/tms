@@ -53,4 +53,23 @@ export type LoginResponse = {
   user: User;
 };
 
+export type ProfileFormData = {
+  name: string;
+  email: string;
+};
+
+export type PasswordFormData = {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+};
+
+export type UserFormData = {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  role: UserRole | "";
+};
+
 export type ValidationErrors = Record<string, string[]>;

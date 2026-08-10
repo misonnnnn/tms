@@ -19,9 +19,19 @@ export default function AppHeader() {
   return (
     <header className="border-b border-zinc-200 bg-white">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="text-sm font-semibold text-zinc-900">
-          Client Project Tracker
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link href="/" className="text-sm font-semibold text-zinc-900">
+            Task Management System
+          </Link>
+          <Link href="/settings" className="text-sm text-zinc-600 hover:text-zinc-900">
+            Settings
+          </Link>
+          {user?.role === "admin" ? (
+            <Link href="/admin/users" className="text-sm text-zinc-600 hover:text-zinc-900">
+              Users
+            </Link>
+          ) : null}
+        </div>
 
         <div className="flex items-center gap-3 text-sm">
           {user ? (

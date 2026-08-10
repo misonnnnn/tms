@@ -2,10 +2,13 @@ import { clearAuth, getToken } from "./auth";
 import type {
   LoginPayload,
   LoginResponse,
+  PasswordFormData,
+  ProfileFormData,
   Project,
   ProjectFormData,
   ProjectListParams,
   User,
+  UserFormData,
   ValidationErrors,
 } from "./types";
 
@@ -158,6 +161,48 @@ export function updateProject(id: number | string, payload: ProjectFormData) {
 
 export function deleteProject(id: number | string) {
   return request<void>(`/projects/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export function updateProfile(payload: ProfileFormData) {
+  return request<User>("/settings/profile", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updatePassword(payload: PasswordFormData) {
+  return request<{ message: string }>("/settings/password", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getUsers() {
+  return request<User[]>("/users");
+}
+
+export function getUser(id: number | string) {
+  return request<User>(`/users/${id}`);
+}
+
+export function createUser(payload: UserFormData) {
+  return request<User>("/users", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateUser(id: number | string, payload: Partial<UserFormData>) {
+  return request<User>(`/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteUser(id: number | string) {
+  return request<void>(`/users/${id}`, {
     method: "DELETE",
   });
 }
