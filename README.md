@@ -129,7 +129,7 @@ App: http://localhost:3000
 - Search, filter (status/priority), sort
 - Authentication (Sanctum)
 - Settings (profile + password)
-- Admin user management
+- **Admin can create / edit / delete user accounts** (Admin and PM roles)
 
 ## API overview
 
@@ -142,6 +142,20 @@ App: http://localhost:3000
 | GET/PUT/DELETE | `/api/projects/{id}` | Auth |
 | PUT | `/api/settings/profile` | Auth |
 | PUT | `/api/settings/password` | Auth |
-| `/api/users` | Admin only |
+| GET/POST | `/api/users` | Admin only — list & create accounts |
+| GET/PUT/DELETE | `/api/users/{id}` | Admin only — view, update, delete |
 
 Query params for projects: `search`, `status`, `priority`, `sort_by`, `sort_dir`
+
+## Assumptions
+
+- The app is for a **digital agency** where staff (Admin / PM) manage **shared** client projects.
+- A default **admin** account is created by `db:seed` and should be changed after first login.
+- **New staff accounts are created by Admin** in the Users page (not public self-registration).
+- Roles are simple: **`admin`** (can manage users) and **`pm`** (can manage projects).
+- Authentication uses **Laravel Sanctum API tokens** (Bearer token), suitable for separate frontend/backend hosts.
+- Local MySQL database name is **`tms`** unless changed in `.env`.
+- Docker setup creates its own MySQL, PHP, and Node environment (Laragon/XAMPP not required for Option A).
+- Production split is assumed as **Railway (Laravel API)** + **Vercel (Next.js)**, though other hosts work too.
+- Laravel's default Vite/`package.json` assets are **not required** for this API (the UI is the Next.js app).
+- Email verification, OAuth, and complex permissions are **out of scope** for this version.
