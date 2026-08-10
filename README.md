@@ -53,7 +53,24 @@ docker compose up --build
 
 ### Option B — Local setup (Laragon / manual)
 
-#### 1) Backend
+**Requirements:** PHP 8.2+, Composer, Node.js 20+, and MySQL (Laragon/XAMPP/etc.).
+
+#### 1) Create the database first
+
+Before configuring Laravel, create an empty MySQL database.
+
+**Laragon example:**
+1. Start Laragon (MySQL must be running)
+2. Open **HeidiSQL** / phpMyAdmin / MySQL CLI
+3. Create a database named `tms`
+
+**MySQL CLI example:**
+
+```sql
+CREATE DATABASE tms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+#### 2) Backend
 
 ```bash
 cd backend
@@ -62,7 +79,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Configure database in `.env` (MySQL example):
+Then update `.env` to match the database you created:
 
 ```env
 DB_CONNECTION=mysql
@@ -73,7 +90,9 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Then:
+> Use your real MySQL username/password if they are not empty.
+
+Then run:
 
 ```bash
 php artisan migrate
@@ -83,7 +102,7 @@ php artisan serve
 
 API: http://127.0.0.1:8000/api
 
-#### 2) Frontend
+#### 3) Frontend
 
 ```bash
 cd frontend
