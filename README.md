@@ -34,6 +34,8 @@ Then open:
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:8000/api
 
+> **Note:** The Dockerfiles are for **local Docker Compose**. On Railway, the backend uses Nixpacks (`backend/railway.toml`) so deploys are not broken by the local Dockerfile.
+
 Useful commands:
 
 ```bash
