@@ -1,8 +1,9 @@
-# Use Nixpacks on Railway (not the local Docker Compose Dockerfile).
-# Local development still uses docker-compose.yml + Dockerfile.
+# API-only Laravel backend on Railway.
+# Skip the skeleton Vite/npm build (Tailwind) — frontend lives on Vercel.
 
 [build]
 builder = "NIXPACKS"
+buildCommand = "composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev"
 
 [deploy]
 startCommand = "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=$PORT"

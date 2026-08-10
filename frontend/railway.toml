@@ -1,8 +1,8 @@
-# If this frontend service is ever deployed on Railway,
-# prefer Nixpacks/Node instead of the local Compose Dockerfile.
+# Frontend on Railway (optional — Vercel is usually easier for Next.js)
 
 [build]
 builder = "NIXPACKS"
+buildCommand = "npm install && npm run build"
 
 [deploy]
 startCommand = "npm run start"

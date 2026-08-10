@@ -1,0 +1,5 @@
+# Prevent Nixpacks from running `npm run build` (Laravel Vite skeleton).
+# This API does not need compiled Blade/Vite assets.
+
+[phases.build]
+cmds = ["echo 'Skipping npm/vite build — API only'"]
