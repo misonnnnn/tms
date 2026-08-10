@@ -1,4 +1,4 @@
-# Client Project Tracker (TMS)
+# Task Management System (TMS)
 
 Simple app for digital agency project managers to track client projects.
 
