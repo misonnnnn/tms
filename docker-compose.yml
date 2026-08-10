@@ -21,6 +21,7 @@ services:
   backend:
     build:
       context: ./backend
+      dockerfile: Dockerfile.local
     container_name: tms-backend
     restart: unless-stopped
     ports:
@@ -50,6 +51,7 @@ services:
   frontend:
     build:
       context: ./frontend
+      dockerfile: Dockerfile.local
     container_name: tms-frontend
     restart: unless-stopped
     ports:
